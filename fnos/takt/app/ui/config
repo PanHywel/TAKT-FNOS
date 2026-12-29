@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "takt.main": {
+      "title": "TAKT",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/takt",
+      "gatewaySocket": "app.sock",
+      "url": "/app/takt/",
+      "allUsers": true
+    }
+  }
+}

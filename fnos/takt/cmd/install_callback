@@ -1,0 +1,5 @@
+#!/bin/bash
+
+### fnOS install_callback lifecycle hook (no-op).
+
+exit 0

@@ -1,0 +1,5 @@
+#!/bin/bash
+
+### fnOS uninstall_init lifecycle hook (no-op).
+
+exit 0
