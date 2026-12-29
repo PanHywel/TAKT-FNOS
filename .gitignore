@@ -1,0 +1,8 @@
+.build/
+release/
+fnos/takt/app/www/
+*.fpk
+.DS_Store
+node_modules/
+__pycache__/
+.superpowers/
