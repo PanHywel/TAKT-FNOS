@@ -1,5 +1,5 @@
 appname=takt
-version=0.1.2
+version=0.1.3
 display_name=TAKT
 desc=TAKT — CONTROL YOUR RHYTHM. 专业运动间歇计时工具
 maintainer=PanHywel
@@ -11,4 +11,4 @@ desktop_applaunchname=takt.main
 install_dep_apps=python312
 os_min_version=1.1.3100
 ctl_stop=true
-changelog=0.1.2: 暂停按钮支持长按转圈结束训练并移除底部结束按钮；对应 TAKT commit e27ba429e61362db25cea26b0b04f90c23ead527
+changelog=0.1.3: 音频/语音与长按结束训练修复已归属 TAKT 上游；对应 TAKT commit 38c6eed
