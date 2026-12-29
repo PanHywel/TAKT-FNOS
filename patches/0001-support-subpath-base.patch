@@ -1,0 +1,167 @@
+diff -ruN a/public/guide.html b/public/guide.html
+--- a/public/guide.html	2026-12-29 10:56:32
++++ b/public/guide.html	2026-12-29 10:56:32
+@@ -149,7 +149,7 @@
+       </div>
+ 
+       <p style="margin-top: 28px">
+-        <a href="/">返回 TAKT</a> · <a href="/privacy.html">隐私说明</a>
++        <a href="./">返回 TAKT</a> · <a href="privacy.html">隐私说明</a>
+       </p>
+     </main>
+   </body>
+diff -ruN a/public/privacy.html b/public/privacy.html
+--- a/public/privacy.html	2026-12-29 10:56:32
++++ b/public/privacy.html	2026-12-29 10:56:32
+@@ -95,7 +95,7 @@
+         <li>PWA 与离线缓存不涉及用户训练数据的远程存储。</li>
+       </ul>
+ 
+-      <p style="margin-top: 28px"><a href="/">返回 TAKT</a> · <a href="/guide.html">使用说明</a></p>
++      <p style="margin-top: 28px"><a href="./">返回 TAKT</a> · <a href="guide.html">使用说明</a></p>
+     </main>
+   </body>
+ </html>
+diff -ruN a/src/features/settings/SettingsPage.tsx b/src/features/settings/SettingsPage.tsx
+--- a/src/features/settings/SettingsPage.tsx	2026-12-29 10:56:32
++++ b/src/features/settings/SettingsPage.tsx	2026-12-29 10:56:32
+@@ -470,10 +470,20 @@
+       </section>
+ 
+       <div className="settings-links">
+-        <a className="text-link" href="/guide.html" target="_blank" rel="noreferrer">
++        <a
++          className="text-link"
++          href={`${import.meta.env.BASE_URL}guide.html`}
++          target="_blank"
++          rel="noreferrer"
++        >
+           使用说明
+         </a>
+-        <a className="text-link" href="/privacy.html" target="_blank" rel="noreferrer">
++        <a
++          className="text-link"
++          href={`${import.meta.env.BASE_URL}privacy.html`}
++          target="_blank"
++          rel="noreferrer"
++        >
+           隐私说明
+         </a>
+       </div>
+diff -ruN a/src/main.tsx b/src/main.tsx
+--- a/src/main.tsx	2026-12-29 10:56:32
++++ b/src/main.tsx	2026-12-29 10:56:32
+@@ -19,7 +19,7 @@
+     const services = await createAppServices();
+     root.render(
+       <StrictMode>
+-        <BrowserRouter>
++        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+           <App services={services} />
+         </BrowserRouter>
+       </StrictMode>,
+diff -ruN a/vite.config.ts b/vite.config.ts
+--- a/vite.config.ts	2026-12-29 10:56:32
++++ b/vite.config.ts	2026-12-29 10:56:32
+@@ -2,7 +2,14 @@
+ import { defineConfig } from 'vite';
+ import { VitePWA } from 'vite-plugin-pwa';
+ 
++declare const process: { env: Record<string, string | undefined> };
++
++const rawBase = process.env.TAKT_BASE_PATH ?? '/';
++const base = rawBase.startsWith('/') ? rawBase : '/' + rawBase;
++const normalizedBase = base.endsWith('/') ? base : base + '/';
++
+ export default defineConfig({
++  base: normalizedBase,
+   plugins: [
+     react(),
+     VitePWA({
+@@ -10,13 +17,13 @@
+       injectRegister: null,
+       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+       manifest: {
+-        id: '/',
++        id: normalizedBase,
+         name: 'TAKT — CONTROL YOUR RHYTHM.',
+         short_name: 'TAKT',
+         description: '专业运动间歇计时工具 · CONTROL YOUR RHYTHM.',
+         lang: 'zh-CN',
+-        start_url: '/',
+-        scope: '/',
++        start_url: normalizedBase,
++        scope: normalizedBase,
+         display: 'standalone',
+         display_override: ['standalone', 'minimal-ui'],
+         orientation: 'any',
+@@ -25,19 +32,19 @@
+         categories: ['fitness', 'sports', 'health'],
+         icons: [
+           {
+-            src: '/icons/icon-192.png',
++            src: `${normalizedBase}icons/icon-192.png`,
+             sizes: '192x192',
+             type: 'image/png',
+             purpose: 'any',
+           },
+           {
+-            src: '/icons/icon-512.png',
++            src: `${normalizedBase}icons/icon-512.png`,
+             sizes: '512x512',
+             type: 'image/png',
+             purpose: 'any',
+           },
+           {
+-            src: '/icons/icon-512.png',
++            src: `${normalizedBase}icons/icon-512.png`,
+             sizes: '512x512',
+             type: 'image/png',
+             purpose: 'maskable',
+@@ -48,22 +55,40 @@
+             name: '快速 HIIT',
+             short_name: 'HIIT',
+             description: '打开 HIIT 快捷设置',
+-            url: '/quick/hiit',
+-            icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
++            url: `${normalizedBase}quick/hiit`,
++            icons: [
++              {
++                src: `${normalizedBase}icons/icon-192.png`,
++                sizes: '192x192',
++                type: 'image/png',
++              },
++            ],
+           },
+           {
+             name: 'Open Timer',
+             short_name: 'Open',
+             description: '打开不限时正计时',
+-            url: '/quick/open',
+-            icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
++            url: `${normalizedBase}quick/open`,
++            icons: [
++              {
++                src: `${normalizedBase}icons/icon-192.png`,
++                sizes: '192x192',
++                type: 'image/png',
++              },
++            ],
+           },
+           {
+             name: '自定义训练编辑器',
+             short_name: 'Builder',
+             description: '创建自定义训练计划',
+-            url: '/builder',
+-            icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
++            url: `${normalizedBase}builder`,
++            icons: [
++              {
++                src: `${normalizedBase}icons/icon-192.png`,
++                sizes: '192x192',
++                type: 'image/png',
++              },
++            ],
+           },
+         ],
+       },
