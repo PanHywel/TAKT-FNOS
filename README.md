@@ -77,12 +77,12 @@ TAKT_FPK_CERT=/path/to/developer.crt \
 
 **方式一：应用中心手动安装**
 
-打开飞牛应用中心 → 手动安装入口 → 选择 `release/takt-0.1.0.fpk`，按系统提示完成安装。
+打开飞牛应用中心 → 手动安装入口 → 选择 `release/takt-<version>.fpk`（例如 `release/takt-0.1.0.fpk`，版本号取自 `fnos/takt/manifest`），按系统提示完成安装。
 
 **方式二：`appcenter-cli`（在飞牛设备上执行）**
 
 ```bash
-appcenter-cli install-fpk takt-0.1.0.fpk
+appcenter-cli install-fpk takt-<version>.fpk
 ```
 
 ### 启动与访问
@@ -140,7 +140,7 @@ python3 -m unittest tests/test_server.py -v
 
    若 `patches/*.patch` 与新 TAKT 版本冲突，根据冲突提示调整对应源文件后重新生成补丁，并保留补丁可审阅、可重放。
 
-3. 如发布新包，更新 `fnos/takt/manifest` 中的 `version`（以及 `changelog`，可选），重新构建并提交新版本。
+3. 如发布新包，更新 `fnos/takt/manifest` 中的 `version` 与 `changelog`（写明对应的 TAKT commit/版本），并在仓库根目录 `CHANGELOG.md` 同步记录，再重新构建并提交新版本。
 
 ### 排障
 

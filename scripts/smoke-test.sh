@@ -61,21 +61,97 @@ expect_code() {
     echo "ok: GET $path -> $actual"
 }
 
+header_value() {
+    local path="$1" name="$2"
+    curl --silent --path-as-is --unix-socket "$SOCK" -D - -o /dev/null \
+        "http://localhost${path}" | tr -d '\r' | awk -v name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')" '
+            index(tolower($0), name ":") == 1 {
+                sub(/^[^:]*:[ \t]*/, "")
+                print
+                exit
+            }'
+}
+
+expect_header_contains() {
+    local path="$1" header="$2" needle="$3" value
+    value="$(header_value "$path" "$header")"
+    case "$value" in
+        *"$needle"*)
+            echo "ok: $path $header contains $needle"
+            ;;
+        *)
+            echo "FAIL: $path $header expected to contain '$needle', got '$value'" >&2
+            exit 1
+            ;;
+    esac
+}
+
+content_type() {
+    local path="$1"
+    curl --silent --path-as-is --unix-socket "$SOCK" -o /dev/null \
+        -w '%{content_type}' "http://localhost${path}"
+}
+
+expect_content_type() {
+    local path="$1" expected="$2" actual
+    actual="$(content_type "$path")"
+    case "$actual" in
+        "$expected"*)
+            echo "ok: $path Content-Type starts with $expected"
+            ;;
+        *)
+            echo "FAIL: $path Content-Type expected '$expected*', got '$actual'" >&2
+            exit 1
+            ;;
+    esac
+}
+
 expect_code "/app/takt/" 200
 expect_code "/app/takt" 302
 expect_code "/app/takt/builder" 200
+expect_code "/app/takt/guide.html" 200
+expect_code "/app/takt/privacy.html" 200
 expect_code "/app/takt/sw.js" 200
+expect_code "/app/takt/manifest.webmanifest" 200
 expect_code "/app/takt/assets/missing.js" 404
 expect_code "/app/takt/../manifest" 404
 
+expect_header_contains "/app/takt/" "Cache-Control" "no-cache"
+expect_header_contains "/app/takt/sw.js" "Cache-Control" "no-cache"
+expect_header_contains "/app/takt/manifest.webmanifest" "Cache-Control" "no-cache"
+expect_content_type "/app/takt/manifest.webmanifest" "application/manifest+json"
+expect_content_type "/app/takt/guide.html" "text/html"
+expect_content_type "/app/takt/privacy.html" "text/html"
+expect_content_type "/app/takt/favicon.svg" "image/svg+xml"
+expect_content_type "/app/takt/icons/icon-192.png" "image/png"
+
 shopt -s nullglob
 assets=("$WWW_DIR"/assets/*.js)
+css_assets=("$WWW_DIR"/assets/*.css)
+workbox_assets=("$WWW_DIR"/workbox-*.js)
 shopt -u nullglob
 if [ "${#assets[@]}" -eq 0 ]; then
     echo "FAIL: no built JS asset found under $WWW_DIR/assets" >&2
     exit 1
 fi
+if [ "${#css_assets[@]}" -eq 0 ]; then
+    echo "FAIL: no built CSS asset found under $WWW_DIR/assets" >&2
+    exit 1
+fi
+if [ "${#workbox_assets[@]}" -eq 0 ]; then
+    echo "FAIL: no workbox runtime found under $WWW_DIR" >&2
+    exit 1
+fi
 asset_rel="${assets[0]#"$WWW_DIR"/}"
+css_rel="${css_assets[0]#"$WWW_DIR"/}"
+workbox_rel="${workbox_assets[0]#"$WWW_DIR"/}"
 expect_code "/app/takt/$asset_rel" 200
+expect_content_type "/app/takt/$asset_rel" "text/javascript"
+expect_header_contains "/app/takt/$asset_rel" "Cache-Control" "immutable"
+expect_code "/app/takt/$css_rel" 200
+expect_content_type "/app/takt/$css_rel" "text/css"
+expect_header_contains "/app/takt/$css_rel" "Cache-Control" "immutable"
+expect_code "/app/takt/$workbox_rel" 200
+expect_header_contains "/app/takt/$workbox_rel" "Cache-Control" "immutable"
 
 echo "Smoke test passed for $WWW_DIR"
