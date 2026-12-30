@@ -13,7 +13,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn, UnixStreamServer
 
-GATEWAY_PREFIX = "/" + os.environ.get("GATEWAY_PREFIX", "/app/com.hywel.takt").strip("/")
+GATEWAY_PREFIX = "/" + os.environ.get("GATEWAY_PREFIX", "/app/takt").strip("/")
 WWW_DIR = os.path.realpath(os.environ["WWW_DIR"])
 SOCKET_PATH = os.environ["SOCKET_PATH"]
 SYNC_DIR = (

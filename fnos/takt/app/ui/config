@@ -5,9 +5,9 @@
       "icon": "images/icon_{0}.png",
       "type": "iframe",
       "protocol": "",
-      "gatewayPrefix": "/app/com.hywel.takt",
+      "gatewayPrefix": "/app/takt",
       "gatewaySocket": "app.sock",
-      "url": "/app/com.hywel.takt/",
+      "url": "/app/takt/",
       "allUsers": true
     }
   }

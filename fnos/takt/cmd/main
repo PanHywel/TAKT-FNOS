@@ -7,7 +7,7 @@ export PATH=/var/apps/python312/target/bin:$PATH
 
 WWW_DIR="${TRIM_APPDEST}/www"
 SOCKET_PATH="${TRIM_APPDEST}/app.sock"
-GATEWAY_PREFIX="/app/com.hywel.takt"
+GATEWAY_PREFIX="/app/takt"
 SYNC_DIR="${TRIM_PKGVAR}/sync"
 
 log_msg() {

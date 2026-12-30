@@ -47,16 +47,16 @@ done
 (
     cd "$BUILD_DIR"
     npm ci
-    TAKT_BASE_PATH=/app/com.hywel.takt/ npm run build
+    TAKT_BASE_PATH=/app/takt/ npm run build
 )
 
 DIST_DIR="$BUILD_DIR/dist"
 for required in index.html sw.js manifest.webmanifest guide.html privacy.html; do
     [ -f "$DIST_DIR/$required" ] || fail "missing dist/$required"
 done
-grep -q '/app/com.hywel.takt/assets/' "$DIST_DIR/index.html" || fail "dist/index.html missing /app/com.hywel.takt/ base"
-grep -q '"/app/com.hywel.takt/"' "$DIST_DIR/manifest.webmanifest" || fail "manifest.webmanifest missing /app/com.hywel.takt/ base"
-grep -q '/app/com.hywel.takt/sw.js' "$DIST_DIR"/assets/*.js || fail "built JS does not register /app/com.hywel.takt/sw.js"
+grep -q '/app/takt/assets/' "$DIST_DIR/index.html" || fail "dist/index.html missing /app/takt/ base"
+grep -q '"/app/takt/"' "$DIST_DIR/manifest.webmanifest" || fail "manifest.webmanifest missing /app/takt/ base"
+grep -q '/app/takt/sw.js' "$DIST_DIR"/assets/*.js || fail "built JS does not register /app/takt/sw.js"
 
 rm -rf "$WWW_DIR"
 mkdir -p "$WWW_DIR"

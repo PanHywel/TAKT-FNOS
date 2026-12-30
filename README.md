@@ -4,7 +4,7 @@ TAKT（CONTROL YOUR RHYTHM.）的飞牛 fnOS 安装版。
 
 本仓库基于 [PanHywel/TAKT](https://github.com/PanHywel/TAKT) 制作，通过 **Native 应用 + 统一网关** 的方式把 TAKT 打包为飞牛 fnOS 可安装的 `.fpk`：
 
-- 访问路径：`/app/com.hywel.takt/`（复用 NAS 域名与登录态，不额外占用端口）
+- 访问路径：`/app/takt/`（复用 NAS 域名与登录态，不额外占用端口）
 - TAKT 源码以 **Git submodule** 固定在 `takt/`，本仓库不改动上游仓库
 - 子路径适配通过 `patches/*.patch` 在构建时临时应用
 - 应用服务：`fnos/takt/app/server.py`（Python 3 标准库 Unix Socket 静态服务，支持 SPA fallback）
@@ -52,7 +52,7 @@ FNPACK_BIN=/path/to/fnpack ./scripts/build.sh
 构建脚本会：
 
 1. 把 `takt/` 复制到 `.build/takt`，按序应用 `patches/*.patch`
-2. `npm ci` 并以 `TAKT_BASE_PATH=/app/com.hywel.takt/` 构建 TAKT
+2. `npm ci` 并以 `TAKT_BASE_PATH=/app/takt/` 构建 TAKT
 3. 复制 `dist/` 到 `fnos/takt/app/www/`
 4. 使用 `fnpack build --nosign` 打包，生成 `release/takt-<version>.fpk`
 5. 输出 SHA-256 并执行 `scripts/smoke-test.sh` 冒烟测试
@@ -88,7 +88,7 @@ appcenter-cli install-fpk takt-<version>.fpk
 ### 启动与访问
 
 - 应用带有运行控制（`ctl_stop=true`）：在应用中心启动/停止应用并查看运行状态
-- 启动后，从飞牛桌面点击 **TAKT** 图标，打开 `/app/com.hywel.takt/`
+- 启动后，从飞牛桌面点击 **TAKT** 图标，打开 `/app/takt/`
 - 若桌面入口提示无法连接/打不开：确认应用中心中应用处于“运行中”状态
 - 日志位置：应用运行时目录 `${TRIM_PKGVAR}/app.log`（对应应用数据目录，可在应用设置或存储空间中查看）
 
@@ -120,9 +120,9 @@ python3 -m unittest tests/test_server.py -v
 真机验收清单：
 
 - 应用中心手动安装 `.fpk` 成功，应用卡片显示 TAKT 图标与名称
-- 桌面入口可打开 `/app/com.hywel.takt/`，页面资源无 404
+- 桌面入口可打开 `/app/takt/`，页面资源无 404
 - 完成一次训练闭环：选择模式 → 开始 → 暂停/继续 → 跳过/上一阶段 → ±15 秒 → 结束 → 总结
-- 刷新 `/app/com.hywel.takt/builder` 等深链不 404
+- 刷新 `/app/takt/builder` 等深链不 404
 - 刷新/重开后训练数据仍在；音效/语音/屏幕常亮按浏览器能力正常或降级
 - 应用中心启动/停止与状态正确；日志可查看；卸载正常
 
@@ -152,7 +152,7 @@ python3 -m unittest tests/test_server.py -v
 - **桌面入口打不开 / 网关连接失败**：先确认应用中心中应用已启动；查看 `${TRIM_PKGVAR}/app.log`。
 - **页面仍显示旧版本样式**：Service Worker 旧缓存可能导致；使用页面内的更新提示，或清理该站点的 Service Worker/站点数据后重新打开。
 - **构建失败**：检查 submodule 是否初始化、`fnpack` 是否可用（`FNPACK_BIN`）、补丁是否与当前 TAKT 提交冲突。
-- **安装后打开地址异常**：确认入口配置 `gatewayPrefix=/app/com.hywel.takt`、`url=/app/com.hywel.takt/` 与 `cmd/main` 中 `GATEWAY_PREFIX="/app/com.hywel.takt"` 一致。
+- **安装后打开地址异常**：确认入口配置 `gatewayPrefix=/app/takt`、`url=/app/takt/` 与 `cmd/main` 中 `GATEWAY_PREFIX="/app/takt"` 一致。
 
 ## 目录结构
 

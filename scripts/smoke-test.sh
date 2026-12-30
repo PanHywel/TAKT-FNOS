@@ -24,7 +24,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-GATEWAY_PREFIX="/app/com.hywel.takt" WWW_DIR="$WWW_DIR" SOCKET_PATH="$SOCK" \
+GATEWAY_PREFIX="/app/takt" WWW_DIR="$WWW_DIR" SOCKET_PATH="$SOCK" \
     python3 "$SERVER_SCRIPT" > "$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 
@@ -106,24 +106,24 @@ expect_content_type() {
     esac
 }
 
-expect_code "/app/com.hywel.takt/" 200
-expect_code "/app/com.hywel.takt" 302
-expect_code "/app/com.hywel.takt/builder" 200
-expect_code "/app/com.hywel.takt/guide.html" 200
-expect_code "/app/com.hywel.takt/privacy.html" 200
-expect_code "/app/com.hywel.takt/sw.js" 200
-expect_code "/app/com.hywel.takt/manifest.webmanifest" 200
-expect_code "/app/com.hywel.takt/assets/missing.js" 404
-expect_code "/app/com.hywel.takt/../manifest" 404
+expect_code "/app/takt/" 200
+expect_code "/app/takt" 302
+expect_code "/app/takt/builder" 200
+expect_code "/app/takt/guide.html" 200
+expect_code "/app/takt/privacy.html" 200
+expect_code "/app/takt/sw.js" 200
+expect_code "/app/takt/manifest.webmanifest" 200
+expect_code "/app/takt/assets/missing.js" 404
+expect_code "/app/takt/../manifest" 404
 
-expect_header_contains "/app/com.hywel.takt/" "Cache-Control" "no-cache"
-expect_header_contains "/app/com.hywel.takt/sw.js" "Cache-Control" "no-cache"
-expect_header_contains "/app/com.hywel.takt/manifest.webmanifest" "Cache-Control" "no-cache"
-expect_content_type "/app/com.hywel.takt/manifest.webmanifest" "application/manifest+json"
-expect_content_type "/app/com.hywel.takt/guide.html" "text/html"
-expect_content_type "/app/com.hywel.takt/privacy.html" "text/html"
-expect_content_type "/app/com.hywel.takt/favicon.svg" "image/svg+xml"
-expect_content_type "/app/com.hywel.takt/icons/icon-192.png" "image/png"
+expect_header_contains "/app/takt/" "Cache-Control" "no-cache"
+expect_header_contains "/app/takt/sw.js" "Cache-Control" "no-cache"
+expect_header_contains "/app/takt/manifest.webmanifest" "Cache-Control" "no-cache"
+expect_content_type "/app/takt/manifest.webmanifest" "application/manifest+json"
+expect_content_type "/app/takt/guide.html" "text/html"
+expect_content_type "/app/takt/privacy.html" "text/html"
+expect_content_type "/app/takt/favicon.svg" "image/svg+xml"
+expect_content_type "/app/takt/icons/icon-192.png" "image/png"
 
 shopt -s nullglob
 assets=("$WWW_DIR"/assets/*.js)
@@ -145,13 +145,13 @@ fi
 asset_rel="${assets[0]#"$WWW_DIR"/}"
 css_rel="${css_assets[0]#"$WWW_DIR"/}"
 workbox_rel="${workbox_assets[0]#"$WWW_DIR"/}"
-expect_code "/app/com.hywel.takt/$asset_rel" 200
-expect_content_type "/app/com.hywel.takt/$asset_rel" "text/javascript"
-expect_header_contains "/app/com.hywel.takt/$asset_rel" "Cache-Control" "immutable"
-expect_code "/app/com.hywel.takt/$css_rel" 200
-expect_content_type "/app/com.hywel.takt/$css_rel" "text/css"
-expect_header_contains "/app/com.hywel.takt/$css_rel" "Cache-Control" "immutable"
-expect_code "/app/com.hywel.takt/$workbox_rel" 200
-expect_header_contains "/app/com.hywel.takt/$workbox_rel" "Cache-Control" "immutable"
+expect_code "/app/takt/$asset_rel" 200
+expect_content_type "/app/takt/$asset_rel" "text/javascript"
+expect_header_contains "/app/takt/$asset_rel" "Cache-Control" "immutable"
+expect_code "/app/takt/$css_rel" 200
+expect_content_type "/app/takt/$css_rel" "text/css"
+expect_header_contains "/app/takt/$css_rel" "Cache-Control" "immutable"
+expect_code "/app/takt/$workbox_rel" 200
+expect_header_contains "/app/takt/$workbox_rel" "Cache-Control" "immutable"
 
 echo "Smoke test passed for $WWW_DIR"
