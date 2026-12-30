@@ -77,7 +77,7 @@ TAKT_FPK_CERT=/path/to/developer.crt \
 
 **方式一：应用中心手动安装**
 
-打开飞牛应用中心 → 手动安装入口 → 选择 `release/takt-<version>.fpk`（例如 `release/takt-0.1.0.fpk`，版本号取自 `fnos/takt/manifest`），按系统提示完成安装。
+打开飞牛应用中心 → 手动安装入口 → 选择 `release/takt-<version>.fpk`（例如 `release/takt-0.0.1.fpk`，版本号取自 `fnos/takt/manifest`），按系统提示完成安装。
 
 **方式二：`appcenter-cli`（在飞牛设备上执行）**
 
