@@ -1,13 +1,13 @@
 {
   ".url": {
-    "takt.main": {
+    "com.hywel.takt.main": {
       "title": "TAKT",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
       "protocol": "",
-      "gatewayPrefix": "/app/takt",
+      "gatewayPrefix": "/app/com.hywel.takt",
       "gatewaySocket": "app.sock",
-      "url": "/app/takt/",
+      "url": "/app/com.hywel.takt/",
       "allUsers": true
     }
   }

@@ -2,6 +2,12 @@
 
 本仓库发布记录与对应的 TAKT 上游提交映射。
 
+## 0.1.7 — 2026-12-30
+
+- 应用包名 `appname` 改为 `com.hywel.takt`（与开发者中心注册包名一致），网关/入口路径同步改为 `/app/com.hywel.takt/`
+- 作者/发布者改为 `hywel`；`maintainer_url` / `distributor_url` 均指向 https://github.com/PanHywel/TAKT
+- 重新生成签名包
+
 ## 0.1.6 — 2026-12-30
 
 - 新增 fnOS 数据同步桥：`server.py` 提供 `/app/takt/api/sync` 共享存储（落盘 `${TRIM_PKGVAR}/sync/takt-sync.json`，所有有权限访问应用的用户共用），`app/fnos-sync.js` 在不修改 TAKT 上层逻辑的前提下同步训练计划、训练历史、用户设置、界面设置与 Builder 草稿；不包含进行中训练快照
