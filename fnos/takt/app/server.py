@@ -13,13 +13,13 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn, UnixStreamServer
 
-GATEWAY_PREFIX = "/" + os.environ.get("GATEWAY_PREFIX", "/app/takt").strip("/")
+GATEWAY_PREFIX = "/" + os.environ.get("GATEWAY_PREFIX", "/app/com-hywel-takt").strip("/")
 WWW_DIR = os.path.realpath(os.environ["WWW_DIR"])
 SOCKET_PATH = os.environ["SOCKET_PATH"]
 SYNC_DIR = (
     os.path.realpath(os.environ["SYNC_DIR"]) if os.environ.get("SYNC_DIR") else None
 )
-SYNC_FILE_NAME = "takt-sync.json"
+USER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 SYNC_COLLECTIONS = ("workoutPlans", "workoutSessions", "userSettings", "kv")
 SYNC_LOCK = threading.Lock()
 MAX_SYNC_BODY_BYTES = 5 * 1024 * 1024
@@ -113,13 +113,13 @@ def empty_sync_store() -> dict:
     }
 
 
-def sync_store_path() -> str:
+def sync_store_path(user_id: str) -> str:
     assert SYNC_DIR is not None
-    return os.path.join(SYNC_DIR, SYNC_FILE_NAME)
+    return os.path.join(SYNC_DIR, f"user-{user_id}.json")
 
 
-def load_sync_store() -> dict:
-    path = sync_store_path()
+def load_sync_store(user_id: str) -> dict:
+    path = sync_store_path(user_id)
     if not os.path.exists(path):
         return empty_sync_store()
     with open(path, "r", encoding="utf-8") as file:
@@ -133,10 +133,10 @@ def load_sync_store() -> dict:
     return store
 
 
-def save_sync_store(store: dict) -> None:
+def save_sync_store(user_id: str, store: dict) -> None:
     assert SYNC_DIR is not None
     os.makedirs(SYNC_DIR, exist_ok=True)
-    path = sync_store_path()
+    path = sync_store_path(user_id)
     tmp_path = f"{path}.{os.getpid()}.tmp"
     with open(tmp_path, "w", encoding="utf-8") as file:
         json.dump(store, file, ensure_ascii=False)
@@ -231,6 +231,11 @@ class TaktHandler(BaseHTTPRequestHandler):
         if SYNC_DIR is None:
             self._send_json(503, {"ok": False, "error": "sync disabled"})
             return
+        raw_user_id = self.headers.get("X-Trim-Userid")
+        user_id = raw_user_id.strip() if isinstance(raw_user_id, str) else ""
+        if not USER_ID_RE.match(user_id):
+            self._send_json(401, {"ok": False, "error": "unauthorized"})
+            return
         raw_length = self.headers.get("Content-Length")
         try:
             length = int(raw_length or "")
@@ -257,10 +262,10 @@ class TaktHandler(BaseHTTPRequestHandler):
         incoming = records if isinstance(records, dict) else {}
         try:
             with SYNC_LOCK:
-                store = load_sync_store()
+                store = load_sync_store(user_id)
                 changed = merge_sync_records(store, incoming)
                 if changed:
-                    save_sync_store(store)
+                    save_sync_store(user_id, store)
                 result = store["collections"]
         except OSError:
             self._send_json(500, {"ok": False, "error": "sync storage failed"})
