@@ -31,13 +31,17 @@ class GatewayServerTest(unittest.TestCase):
         root = Path(cls.tmp.name)
         cls.www = root / "www"
         (cls.www / "assets").mkdir(parents=True)
-        (cls.www / "index.html").write_text("INDEX", encoding="utf-8")
+        (cls.www / "index.html").write_text(
+            'INDEX<script type="module" crossorigin src="/app/takt/assets/app-abc.js"></script>',
+            encoding="utf-8",
+        )
         (cls.www / "assets" / "app-abc.js").write_text("console.log(1)", encoding="utf-8")
         (cls.www / "sw.js").write_text("// sw", encoding="utf-8")
         (cls.www / "manifest.webmanifest").write_text('{"name":"TAKT"}', encoding="utf-8")
         (cls.www / "guide.html").write_text("<h1>Guide</h1>", encoding="utf-8")
         (root / "secret.txt").write_text("SECRET", encoding="utf-8")
         cls.socket_path = str(root / "app.sock")
+        cls.sync_dir = root / "sync"
 
         env = os.environ.copy()
         env.update(
@@ -45,6 +49,7 @@ class GatewayServerTest(unittest.TestCase):
                 "GATEWAY_PREFIX": "/app/takt",
                 "WWW_DIR": str(cls.www),
                 "SOCKET_PATH": cls.socket_path,
+                "SYNC_DIR": str(cls.sync_dir),
             }
         )
         cls.proc = subprocess.Popen(
@@ -82,15 +87,30 @@ class GatewayServerTest(unittest.TestCase):
                 cls.proc.wait(timeout=5)
         cls.tmp.cleanup()
 
-    def request(self, method: str, path: str):
+    def request(self, method: str, path: str, body=None):
         conn = UnixHTTPConnection(self.socket_path)
         try:
-            conn.request(method, path, headers={"Host": "localhost"})
+            headers = {"Host": "localhost"}
+            if body is not None:
+                headers["Content-Type"] = "application/json"
+                headers["Content-Length"] = str(len(body))
+            conn.request(method, path, body=body, headers=headers)
             resp = conn.getresponse()
-            body = resp.read()
-            return resp.status, {k.lower(): v for k, v in resp.getheaders()}, body
+            response_body = resp.read()
+            return resp.status, {k.lower(): v for k, v in resp.getheaders()}, response_body
         finally:
             conn.close()
+
+    def post_json(self, path: str, payload: object):
+        import json
+
+        body = json.dumps(payload).encode("utf-8")
+        status, headers, raw = self.request("POST", path, body)
+        try:
+            parsed = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            parsed = None
+        return status, headers, parsed, raw
 
     def test_root_redirects_to_trailing_slash(self) -> None:
         status, headers, _ = self.request("GET", "/app/takt")
@@ -100,16 +120,18 @@ class GatewayServerTest(unittest.TestCase):
     def test_index_and_spa_fallbacks(self) -> None:
         status, headers, body = self.request("GET", "/app/takt/")
         self.assertEqual(status, 200)
-        self.assertEqual(body, b"INDEX")
+        self.assertIn(b"INDEX", body)
+        self.assertIn(b"fnos-sync.js", body)
+        self.assertIn(b"window.__TAKT_FNOS_SYNC_BOOT__", body)
         self.assertIn("no-cache", headers.get("cache-control", ""))
 
         status, _, body = self.request("GET", "/app/takt/builder")
         self.assertEqual(status, 200)
-        self.assertEqual(body, b"INDEX")
+        self.assertIn(b"INDEX", body)
 
         status, _, body = self.request("GET", "/app/takt/history/abc?x=1")
         self.assertEqual(status, 200)
-        self.assertEqual(body, b"INDEX")
+        self.assertIn(b"INDEX", body)
 
     def test_static_assets_headers_and_mime(self) -> None:
         status, headers, body = self.request("GET", "/app/takt/assets/app-abc.js")
@@ -161,3 +183,61 @@ class GatewayServerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SyncApiTest(GatewayServerTest):
+    def test_sync_endpoint_serves_sync_script(self) -> None:
+        status, headers, body = self.request("GET", "/app/takt/fnos-sync.js")
+        self.assertEqual(status, 200)
+        self.assertTrue(headers.get("content-type", "").startswith("text/javascript"))
+        self.assertIn(b"beforeAppBoot", body)
+
+    def test_sync_merges_newer_records_and_returns_dataset(self) -> None:
+        payload = {
+            "records": {
+                "workoutPlans": {
+                    "plan-1": {"updatedAt": 100, "value": {"id": "plan-1", "name": "A"}},
+                },
+                "kv": {
+                    "takt:ui-settings-v1": {"updatedAt": 50, "value": "{\"showTenths\":true}"},
+                },
+            }
+        }
+        status, _, data, _ = self.post_json("/app/takt/api/sync", payload)
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["collections"]["workoutPlans"]["plan-1"]["value"]["name"], "A")
+
+        older = {
+            "records": {
+                "workoutPlans": {
+                    "plan-1": {"updatedAt": 90, "value": {"id": "plan-1", "name": "OLD"}},
+                    "plan-2": {"updatedAt": 120, "value": {"id": "plan-2", "name": "B"}},
+                }
+            }
+        }
+        status, _, data, _ = self.post_json("/app/takt/api/sync", older)
+        self.assertEqual(status, 200)
+        self.assertEqual(data["collections"]["workoutPlans"]["plan-1"]["value"]["name"], "A")
+        self.assertEqual(data["collections"]["workoutPlans"]["plan-2"]["value"]["name"], "B")
+
+    def test_sync_stores_tombstones_and_returns_existing_data_on_empty_post(self) -> None:
+        delete_payload = {
+            "records": {
+                "workoutPlans": {
+                    "plan-2": {"updatedAt": 500, "deleted": True, "value": None},
+                }
+            }
+        }
+        status, _, _, _ = self.post_json("/app/takt/api/sync", delete_payload)
+        self.assertEqual(status, 200)
+        status, _, data, _ = self.post_json("/app/takt/api/sync", {"records": {}})
+        self.assertEqual(status, 200)
+        self.assertTrue(data["collections"]["workoutPlans"]["plan-2"]["deleted"])
+
+    def test_sync_rejects_malformed_payloads(self) -> None:
+        status, _, _, _ = self.post_json("/app/takt/api/sync", {"records": []})
+        self.assertEqual(status, 400)
+        body = b"{broken"
+        status, _, _ = self.request("POST", "/app/takt/api/sync", body)
+        self.assertEqual(status, 400)

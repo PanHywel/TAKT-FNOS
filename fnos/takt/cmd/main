@@ -8,6 +8,7 @@ export PATH=/var/apps/python312/target/bin:$PATH
 WWW_DIR="${TRIM_APPDEST}/www"
 SOCKET_PATH="${TRIM_APPDEST}/app.sock"
 GATEWAY_PREFIX="/app/takt"
+SYNC_DIR="${TRIM_PKGVAR}/sync"
 
 log_msg() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"
@@ -37,7 +38,7 @@ start_app() {
 
     log_msg "Starting TAKT..."
     WWW_DIR="$WWW_DIR" SOCKET_PATH="$SOCKET_PATH" GATEWAY_PREFIX="$GATEWAY_PREFIX" \
-        python3 "${TRIM_APPDEST}/server.py" >> "$LOG_FILE" 2>&1 &
+        SYNC_DIR="$SYNC_DIR" python3 "${TRIM_APPDEST}/server.py" >> "$LOG_FILE" 2>&1 &
     echo "$!" > "$PID_FILE"
 }
 
